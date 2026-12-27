@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nota SPBU Pertamina</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #d8d8d8;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      justify-content: center;
+    }
+
+    /* ===== FORM ===== */
+    .form-box {
+      background: #fff;
+      padding: 18px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+      width: 340px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .form-box h2 {
+      font-size: 16px;
+      color: #c00;
+      margin-bottom: 12px;
+    }
+    .form-box label {
+      display: block;
+      font-size: 12px;
+      margin-top: 8px;
+      margin-bottom: 2px;
+      color: #333;
+    }
+    .form-box input, .form-box select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 9px;
+      background: #e30613;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 13.5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn:hover { background: #c00510; }
+    .btn-print {
+      background: #222;
+      margin-top: 7px;
+    }
+    .btn-print:hover { background: #000; }
+    .btn-bt {
+      background: #0057b8;
+      margin-top: 7px;
+    }
+    .btn-bt:hover { background: #004494; }
+    .btn-rawbt {
+      background: #2e7d32;
+      margin-top: 7px;
+    }
+    .btn-rawbt:hover { background: #1b5e20; }
+
+    #btStatus {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: none;
+      line-height: 1.4;
+    }
+    #btStatus.info { display: block; background: #e8f0fe; color: #1967d2; border: 1px solid #aecbfa; }
+    #btStatus.ok { display: block; background: #e6f4ea; color: #137333; border: 1px solid #a8dab5; }
+    #btStatus.err { display: block; background: #fce8e6; color: #c5221f; border: 1px solid #f5c2c0; }
+
+    /* ===== NOTA ===== */
+    #nota {
+      width: 286px;
+      background: #fff;
+      padding: 11px 12px 15px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11.7px;
+      line-height: 1.27;
+      color: #111;
+      box-shadow: 0 3px 16px rgba(0,0,0,0.2);
+      border: 1px solid #aaa;
+      height: fit-content;
+    }
+
+    /* Logo Pertamina monochrome hitam tepat di atas 4458115 */
+    .logo-wrap {
+      text-align: center;
+      margin-top: 8px;
+      margin-bottom: -2px;
+    }
+    .logo-wrap svg {
+      height: 28px;
+      width: auto;
+      display: inline-block;
+    }
+
+    .center { text-align: center; }
+    .bold { font-weight: bold; }
+
+    .dashed {
+      border-top: 1px dashed #333;
+      margin-top: 6px;
+      margin-bottom: 15px;
+    }
+
+    .header-line {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+    }
+
+    .item {
+      display: flex;
+      margin: 0.5px 0;
+    }
+    .item .lbl {
+      width: 138px;
+      flex-shrink: 0;
+    }
+    .item .val {
+      flex: 1;
+    }
+
+    .section-title {
+      text-align: left;
+      font-weight: normal;
+      margin: 2px 0 2px;
+    }
+
+    .cash-row {
+      margin-top: 5px;
+    }
+    .cash-label {
+      font-weight: normal;
+      letter-spacing: 0.5px;
+    }
+    .cash-amount {
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: normal;
+      margin-top: 2px;
+      padding-right: 2px;
+    }
+
+    .footer {
+      margin-top: 8px;
+      font-size: 10.5px;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    @media print {
+      @page { margin: 0mm; }
+      body {
+        background: #fff;
+        padding: 0;
+        display: block;
+      }
+      body * { visibility: hidden; }
+      #nota, #nota * {
+        visibility: visible;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #nota {
+        position: static;
+        margin: 0 auto;
+        box-shadow: none;
+        border: none;
+        width: 286px;
+      }
+      .logo-wrap svg {
+        display: inline-block !important;
+        height: 28px !important;
+        width: auto !important;
+      }
+      .form-box { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FORM -->
+  <div class="form-box">
+    <h2>Edit Data Nota</h2>
+
+    <label>Shift</label>
+    <select id="shift">
+      <option value="1">1</option>
+      <option value="2" selected>2</option>
+      <option value="3">3</option>
+    </select>
+
+    <label>No. Transaksi</label>
+    <input type="text" id="noTrans" value="6219516">
+
+    <label>Tanggal &amp; Waktu</label>
+    <input type="datetime-local" id="waktu" step="1" value="2026-12-26T17:31:36">
+
+    <label>Pulau / Pompa</label>
+    <select id="pompa">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4" selected>4</option>
+    </select>
+
+    <label>Operator</label>
+    <input type="text" id="operator" value="FAIZAL">
+
+    <label>Jenis BBM</label>
+    <select id="jenis">
+      <option value="PERTALITE" selected>PERTALITE</option>
+      <option value="PERTAMAX">PERTAMAX</option>
+      <option value="PERTAMAX TURBO">PERTAMAX TURBO</option>
+      <option value="DEXLITE">DEXLITE</option>
+      <option value="PERTAMINA DEX">PERTAMINA DEX</option>
+      <option value="BIO SOLAR">BIO SOLAR</option>
+    </select>
+
+    <label>Volume (liter)</label>
+    <input type="number" id="volume" value="19.80" step="0.01">
+
+    <label>Harga Non Subsidi (Rp/Liter)</label>
+    <input type="number" id="hargaNon" value="15929">
+
+    <label>Subsidi Pemerintah (Rp/Liter)</label>
+    <input type="number" id="hargaSubsidi" value="5929">
+
+    <label>Harga Jual (Rp/Liter)</label>
+    <input type="number" id="hargaJual" value="10000">
+
+    <label>Tanpa Subsidi (Total)</label>
+    <input type="number" id="tanpaSubsidi" value="315394">
+
+    <label>Subsidi Pemerintah (Total)</label>
+    <input type="number" id="subsidiTotal" value="117394">
+
+    <label>Dibayar Konsumen</label>
+    <input type="number" id="dibayar" value="198000">
+
+    <label>Cash</label>
+    <input type="number" id="cash" value="198000">
+
+    <button class="btn" onclick="updateNota()">Update Nota</button>
+    <button class="btn btn-print" onclick="printStandard()">Print Nota (Standar)</button>
+    <button class="btn btn-bt" onclick="printBluetooth()">Print via Bluetooth</button>
+    <button class="btn btn-rawbt" onclick="printRawBT()">Print via RawBT (Android)</button>
+    <div id="btStatus"></div>
+  </div>
+
+  <!-- NOTA -->
+  <div id="nota">
+    <div class="logo-wrap">
+      <img id="pertaminaLogoSvg" src="data:image/png;base64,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" alt="Logo Pertamina" width="180" height="60" style="display:block;margin:0 auto;object-fit:contain;">
+    </div>
+
+    <div class="center bold">4458115</div>
+    <div class="center">SPBU DS. NGABENREJO</div>
+    <div class="center">DS. NGABENREJO KEC. GROBOGAN</div>
+
+    <div class="header-line">
+      <span>Shift: <span id="outShift">2</span></span>
+      <span>No. Trans: <span id="outNoTrans">6219516</span></span>
+    </div>
+    <div>Waktu: <span id="outWaktu">26/12/2026 17:31:36</span></div>
+
+    <div class="dashed"></div>
+
+    <div class="item">
+      <span class="lbl">Pulau/Pompa</span>
+      <span class="val">: <span id="outPompa">4</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Operator</span>
+      <span class="val">: <span id="outOperator">FAIZAL</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Jenis BBM</span>
+      <span class="val">: <span id="outJenis">PERTALITE</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Volume</span>
+      <span class="val">: <span id="outVolume">19.80</span> liter</span>
+    </div>
+
+    <div class="dashed"></div>
+
+    <div class="section-title">Informasi Harga BBM (Rp/Liter)</div>
+    <div class="item">
+      <span class="lbl">Harga Non Subsidi</span>
+      <span class="val">: <span id="outHargaNon">15,929</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Subsidi Pemerintah</span>
+      <span class="val">: <span id="outHargaSubsidi">5,929</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Harga Jual</span>
+      <span class="val">: <span id="outHargaJual">10,000</span></span>
+    </div>
+
+    <div class="dashed"></div>
+
+    <div class="section-title">Total Penjualan (Rp)</div>
+    <div class="item">
+      <span class="lbl">Tanpa Subsidi</span>
+      <span class="val">: <span id="outTanpa">315,394</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Subsidi Pemerintah</span>
+      <span class="val">: <span id="outSubsidiTotal">117,394</span></span>
+    </div>
+    <div class="item">
+      <span class="lbl">Dibayar Konsumen</span>
+      <span class="val">: <span id="outDibayar">198,000</span></span>
+    </div>
+
+    <div class="dashed"></div>
+
+    <div class="cash-row">
+      <div class="cash-label">CASH</div>
+      <div class="cash-amount" id="outCash">198,000</div>
+    </div>
+
+    <div class="dashed"></div>
+
+    <div class="footer">
+      Anda mendapat subsidi dari<br>
+      Pemerintah sebesar Rp <span id="outFooterSubsidi">117,394</span><br>
+      (Perhitungan Subsidi Unaudited<br>
+      atau Estimasi). Gunakan BBM<br>
+      Subsidi secara bijak.
+    </div>
+  </div>
+
+  <script>
+    function formatRibuan(n) {
+      const cleaned = (n === null || n === undefined || n === '') ? '0' : String(n).replace(/[^0-9.-]/g, '');
+      const num = parseFloat(cleaned);
+      if (isNaN(num)) return '0';
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function formatWaktuFromInput(val) {
+      if (!val) return '';
+      const parts = val.split('T');
+      if (parts.length !== 2) return val;
+      const d = parts[0].split('-');
+      const t = parts[1].length === 5 ? parts[1] + ':00' : parts[1];
+      if (d.length !== 3) return val;
+      return `${d[2]}/${d[1]}/${d[0]} ${t}`;
+    }
+
+    function updateNota() {
+      document.getElementById('outShift').textContent = document.getElementById('shift').value;
+      document.getElementById('outNoTrans').textContent = document.getElementById('noTrans').value;
+      document.getElementById('outWaktu').textContent = formatWaktuFromInput(document.getElementById('waktu').value);
+      document.getElementById('outPompa').textContent = document.getElementById('pompa').value;
+      document.getElementById('outOperator').textContent = document.getElementById('operator').value;
+      document.getElementById('outJenis').textContent = document.getElementById('jenis').value;
+
+      const vol = parseFloat(document.getElementById('volume').value);
+      document.getElementById('outVolume').textContent = isNaN(vol) ? '0.00' : vol.toFixed(2);
+
+      document.getElementById('outHargaNon').textContent = formatRibuan(document.getElementById('hargaNon').value);
+      document.getElementById('outHargaSubsidi').textContent = formatRibuan(document.getElementById('hargaSubsidi').value);
+      document.getElementById('outHargaJual').textContent = formatRibuan(document.getElementById('hargaJual').value);
+
+      document.getElementById('outTanpa').textContent = formatRibuan(document.getElementById('tanpaSubsidi').value);
+      document.getElementById('outSubsidiTotal').textContent = formatRibuan(document.getElementById('subsidiTotal').value);
+      document.getElementById('outDibayar').textContent = formatRibuan(document.getElementById('dibayar').value);
+
+      document.getElementById('outCash').textContent = formatRibuan(document.getElementById('cash').value);
+      document.getElementById('outFooterSubsidi').textContent = formatRibuan(document.getElementById('subsidiTotal').value);
+    }
+
+    function printStandard() {
+      updateNota();
+      window.print();
+    }
+
+    function setBtStatus(msg, type) {
+      const el = document.getElementById('btStatus');
+      el.textContent = msg;
+      el.className = type || 'info';
+    }
+
+    async function getLogoEscPosBytes() {
+      try {
+        const svgEl = document.getElementById('pertaminaLogoSvg');
+        const svgData = new XMLSerializer().serializeToString(svgEl);
+        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        const img = await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = url;
+        });
+
+        const targetW = 240;
+        const targetH = Math.max(8, Math.round((img.height / img.width) * targetW));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        URL.revokeObjectURL(url);
+
+        const imgData = ctx.getImageData(0, 0, targetW, targetH).data;
+        const bytesPerRow = targetW / 8;
+        const header = [
+          0x1B, 0x61, 0x01,
+          0x1D, 0x76, 0x30, 0x00,
+          bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF,
+          targetH & 0xFF, (targetH >> 8) & 0xFF
+        ];
+
+        const bitmap = [];
+        for (let y = 0; y < targetH; y++) {
+          for (let xByte = 0; xByte < bytesPerRow; xByte++) {
+            let b = 0;
+            for (let bit = 0; bit < 8; bit++) {
+              const x = xByte * 8 + bit;
+              const idx = (y * targetW + x) * 4;
+              const r = imgData[idx];
+              const g = imgData[idx + 1];
+              const bl = imgData[idx + 2];
+              const lum = 0.299 * r + 0.587 * g + 0.114 * bl;
+              if (lum < 180) {
+                b |= (1 << (7 - bit));
+              }
+            }
+            bitmap.push(b);
+          }
+        }
+        return new Uint8Array([...header, ...bitmap, 0x0A]);
+      } catch (e) {
+        return new Uint8Array([]);
+      }
+    }
+
+    function buildEscPosBytes(logoBytes) {
+      updateNota();
+      const encoder = new TextEncoder();
+      const width = 32;
+      const dashedLine = '-'.repeat(width) + '\n\n';
+
+      const shift = document.getElementById('outShift').textContent;
+      const noTrans = document.getElementById('outNoTrans').textContent;
+      const waktu = document.getElementById('outWaktu').textContent;
+      const pompa = document.getElementById('outPompa').textContent;
+      const operator = document.getElementById('outOperator').textContent;
+      const jenis = document.getElementById('outJenis').textContent;
+      const volume = document.getElementById('outVolume').textContent;
+      const hargaNon = document.getElementById('outHargaNon').textContent;
+      const hargaSubsidi = document.getElementById('outHargaSubsidi').textContent;
+      const hargaJual = document.getElementById('outHargaJual').textContent;
+      const tanpa = document.getElementById('outTanpa').textContent;
+      const subsidiTotal = document.getElementById('outSubsidiTotal').textContent;
+      const dibayar = document.getElementById('outDibayar').textContent;
+      const cash = document.getElementById('outCash').textContent;
+
+      function padRight(str, len) {
+        str = String(str);
+        return str.length >= len ? str : str + ' '.repeat(len - str.length);
+      }
+      function padLeft(str, len) {
+        str = String(str);
+        return str.length >= len ? str : ' '.repeat(len - str.length) + str;
+      }
+      function row(lbl, val) {
+        return padRight(lbl, 19) + ': ' + val + '\n';
+      }
+
+      const chunks = [];
+      chunks.push(new Uint8Array([0x1B, 0x40]));
+      if (logoBytes && logoBytes.length > 0) {
+        chunks.push(logoBytes);
+      }
+      chunks.push(new Uint8Array([0x1B, 0x61, 0x01]));
+      chunks.push(new Uint8Array([0x1B, 0x45, 0x01]));
+      chunks.push(encoder.encode('4458115\n'));
+      chunks.push(new Uint8Array([0x1B, 0x45, 0x00]));
+      chunks.push(encoder.encode('SPBU DS. NGABENREJO\n'));
+      chunks.push(encoder.encode('DS. NGABENREJO KEC. GROBOGAN\n'));
+
+      chunks.push(new Uint8Array([0x1B, 0x61, 0x00]));
+      const hLeft = 'Shift: ' + shift;
+      const hRight = 'No. Trans: ' + noTrans;
+      const gap = Math.max(1, width - hLeft.length - hRight.length);
+      chunks.push(encoder.encode(hLeft + ' '.repeat(gap) + hRight + '\n'));
+      chunks.push(encoder.encode('Waktu: ' + waktu + '\n'));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(encoder.encode(row('Pulau/Pompa', pompa)));
+      chunks.push(encoder.encode(row('Operator', operator)));
+      chunks.push(encoder.encode(row('Jenis BBM', jenis)));
+      chunks.push(encoder.encode(row('Volume', volume + ' liter')));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(encoder.encode('Informasi Harga BBM (Rp/Liter)\n'));
+      chunks.push(encoder.encode(row('Harga Non Subsidi', hargaNon)));
+      chunks.push(encoder.encode(row('Subsidi Pemerintah', hargaSubsidi)));
+      chunks.push(encoder.encode(row('Harga Jual', hargaJual)));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(encoder.encode('Total Penjualan (Rp)\n'));
+      chunks.push(encoder.encode(row('Tanpa Subsidi', tanpa)));
+      chunks.push(encoder.encode(row('Subsidi Pemerintah', subsidiTotal)));
+      chunks.push(encoder.encode(row('Dibayar Konsumen', dibayar)));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(encoder.encode('CASH\n'));
+      chunks.push(encoder.encode(padLeft(cash, width) + '\n'));
+      chunks.push(encoder.encode(dashedLine));
+
+      chunks.push(new Uint8Array([0x1B, 0x61, 0x01]));
+      chunks.push(encoder.encode('Anda mendapat subsidi dari\n'));
+      chunks.push(encoder.encode('Pemerintah sebesar Rp ' + subsidiTotal + '\n'));
+      chunks.push(encoder.encode('(Perhitungan Subsidi Unaudited\n'));
+      chunks.push(encoder.encode('atau Estimasi). Gunakan BBM\n'));
+      chunks.push(encoder.encode('Subsidi secara bijak.\n\n\n\n'));
+
+      let totalLen = 0;
+      for (const c of chunks) totalLen += c.length;
+      const result = new Uint8Array(totalLen);
+      let offset = 0;
+      for (const c of chunks) {
+        result.set(c, offset);
+        offset += c.length;
+      }
+      return result;
+    }
+
+    let btDevice = null;
+    let btCharacteristic = null;
+
+    const BT_SERVICE_UUIDS = [
+      '000018f0-0000-1000-8000-00805f9b34fb',
+      '0000ffe0-0000-1000-8000-00805f9b34fb',
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+      '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+      '0000ff00-0000-1000-8000-00805f9b34fb',
+      '0000af30-0000-1000-8000-00805f9b34fb'
+    ];
+
+    async function connectBluetoothPrinter() {
+      if (!navigator.bluetooth) {
+        throw new Error('Browser ini tidak mendukung Web Bluetooth. Gunakan Google Chrome atau tombol RawBT di Android.');
+      }
+
+      if (btDevice && btDevice.gatt && btDevice.gatt.connected && btCharacteristic) {
+        return btCharacteristic;
+      }
+
+      setBtStatus('Mencari printer Bluetooth...', 'info');
+      btDevice = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: BT_SERVICE_UUIDS
+      });
+
+      btDevice.addEventListener('gattserverdisconnected', () => {
+        btCharacteristic = null;
+        setBtStatus('Koneksi printer Bluetooth terputus.', 'info');
+      });
+
+      setBtStatus('Menghubungkan ke ' + (btDevice.name || 'Printer') + '...', 'info');
+      const server = await btDevice.gatt.connect();
+
+      let writableChar = null;
+      for (const uuid of BT_SERVICE_UUIDS) {
+        try {
+          const service = await server.getPrimaryService(uuid);
+          const chars = await service.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.writeWithoutResponse || ch.properties.write) {
+              writableChar = ch;
+              break;
+            }
+          }
+          if (writableChar) break;
+        } catch (e) {}
+      }
+
+      if (!writableChar) {
+        const services = await server.getPrimaryServices();
+        for (const service of services) {
+          const chars = await service.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.writeWithoutResponse || ch.properties.write) {
+              writableChar = ch;
+              break;
+            }
+          }
+          if (writableChar) break;
+        }
+      }
+
+      if (!writableChar) {
+        throw new Error('Tidak ditemukan karakteristik tulis (write) pada printer ini. Coba gunakan tombol RawBT.');
+      }
+
+      btCharacteristic = writableChar;
+      return btCharacteristic;
+    }
+
+    async function printBluetooth() {
+      try {
+        const ch = await connectBluetoothPrinter();
+        setBtStatus('Menyiapkan data cetak & logo...', 'info');
+        const logoBytes = await getLogoEscPosBytes();
+        const data = buildEscPosBytes(logoBytes);
+
+        const chunkSize = 20;
+        for (let i = 0; i < data.length; i += chunkSize) {
+          const slice = data.slice(i, i + chunkSize);
+          if (ch.properties.writeWithoutResponse) {
+            await ch.writeValueWithoutResponse(slice);
+          } else {
+            await ch.writeValue(slice);
+          }
+          await new Promise(r => setTimeout(r, 25));
+        }
+        setBtStatus('Nota berhasil dikirim ke printer Bluetooth!', 'ok');
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        if (msg.toLowerCase().includes('permissions policy')) {
+          setBtStatus('Gagal: Akses Bluetooth diblokir oleh Google Sites / iframe. Buka file HTML langsung di Chrome atau gunakan tombol "Print via RawBT (Android)".', 'err');
+        } else {
+          setBtStatus('Gagal cetak Bluetooth: ' + msg, 'err');
+        }
+      }
+    }
+
+    async function printRawBT() {
+      try {
+        setBtStatus('Membuka aplikasi RawBT...', 'info');
+        const logoBytes = await getLogoEscPosBytes();
+        const data = buildEscPosBytes(logoBytes);
+        let binary = '';
+        for (let i = 0; i < data.length; i++) {
+          binary += String.fromCharCode(data[i]);
+        }
+        const b64 = btoa(binary);
+        window.location.href = 'rawbt:base64,' + b64;
+        setBtStatus('Perintah cetak dikirim ke RawBT.', 'ok');
+      } catch (err) {
+        setBtStatus('Gagal mengirim ke RawBT: ' + (err.message || err), 'err');
+      }
+    }
+
+    document.querySelectorAll('.form-box input, .form-box select').forEach(el => {
+      el.addEventListener('input', updateNota);
+      el.addEventListener('change', updateNota);
+    });
+
+    updateNota();
+  </script>
+</body>
+</html>
